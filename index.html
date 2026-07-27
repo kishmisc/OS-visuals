@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Memory Allocation Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="main-header">
+
+    <h1>Memory Allocation Visualizer</h1>
+
+    <!-- GRAPH PEEK BUTTON -->
+    <button id="analyticsPeekBtn" class="peek-btn">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <polyline points="3 17 9 11 13 15 21 7"></polyline>
+      </svg>
+    </button>
+
+    <p>Visualize memory allocation with different strategies and memory models (Contiguous, Paging, Segmentation)</p>
+  </header>
+
+  <div class="container">
+
+    <!-- LEFT PANEL -->
+    <div class="panel left-panel">
+      <h2>Control Panel</h2>
+
+      <div class="section">
+        <h3>Memory Type</h3>
+        <div class="mode-buttons">
+          <button class="btn mode-btn pink" data-mode="contiguous">Contiguous</button>
+          <button class="btn mode-btn purple" data-mode="paging">Paging</button>
+          <button class="btn mode-btn blue" data-mode="segmentation">Segmentation</button>
+        </div>
+        <div class="info-box" id="modeInfo">Current Mode: Contiguous</div>
+      </div>
+
+      <div class="section">
+        <h3>Memory Settings</h3>
+        <label>Total Memory (KB):</label>
+        <input id="totalMemory" type="number" value="1024">
+
+        <label>Block / Frame Size (KB):</label>
+        <input id="blockSize" type="number" value="64">
+
+        <label>Allocation Algorithm:</label>
+        <select id="algorithm">
+          <option>First Fit</option>
+          <option>Best Fit</option>
+          <option>Worst Fit</option>
+        </select>
+
+        <button id="initBtn" class="btn initialize-btn">Initialize Memory</button>
+      </div>
+
+      <div class="section">
+        <h3>Process Management</h3>
+        <label>Process ID:</label>
+        <input id="pidInput" type="text" placeholder="e.g. A">
+
+        <label>Process Size (KB):</label>
+        <input id="sizeInput" type="number" placeholder="e.g. 128">
+
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="addBtn" class="btn purple">Add Process</button>
+          <button id="removeBtn" class="btn blue">Remove Process</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Paging / Segmentation Controls</h3>
+
+        <!-- Paging Controls -->
+        <div id="pagingControls" style="display:none;">
+          <label>Logical Address (page.offset) e.g. 3.12</label>
+          <input id="logicalAddr" placeholder="page.offset">
+          <button id="translateBtn" class="btn purple">Translate Address</button>
+          <div id="translationResult" style="margin-top:8px;font-size:14px;"></div>
+        </div>
+
+        <!-- Segmentation Controls -->
+        <div id="segControls" style="display:none;">
+          <label>Segment Name:</label>
+          <input id="segName" placeholder="code/data/stack">
+
+          <label>Segment Size (KB):</label>
+          <input id="segSize" placeholder="e.g. 200">
+
+          <button id="addSegBtn" class="btn purple">Add Segment</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MIDDLE PANEL -->
+    <div class="panel middle-panel">
+      <h2>Memory Visualization</h2>
+      <div id="memoryModeTag" class="mode-tag">Contiguous Memory</div>
+
+      <!-- Contiguous view -->
+      <div id="contiguousView" class="memory-view"></div>
+
+      <!-- Paging view -->
+      <div id="pagingView" class="memory-view" style="display:none;">
+        <div class="panel small">
+          <h3>Page Frames</h3>
+          <div id="frames" class="frames-grid"></div>
+        </div>
+
+        <div class="panel small">
+          <h3>Page Table</h3>
+          <div id="pageTable" class="table-box"></div>
+        </div>
+      </div>
+
+      <!-- Segmentation view -->
+      <div id="segView" class="memory-view" style="display:none;">
+        <div id="segmentsList"></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel right-panel">
+      <h2>Memory Statistics</h2>
+
+      <p>Memory Utilization: <b id="utilPercent">0%</b></p>
+      <div id="usageContainer">
+        <div id="usageBar"></div>
+      </div>
+
+      <p>Used Memory: <b id="usedMemory">0</b> KB /
+        <b id="totalMemLabel">1024</b> KB
+      </p>
+
+      <div class="cards">
+        <div class="stat-card">
+          <h3>Active Processes</h3>
+          <p id="activeCount">0</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Fragmentation</h3>
+          <p id="fragmentation">0</p>
+        </div>
+      </div>
+
+      <h2>Active Processes</h2>
+      <div id="activeList"></div>
+
+    </div>
+
+  </div>
+
+  <footer style="text-align:center;margin-top:18px;color:#666;">
+    Built with ❤️ — Frontend + optional Flask backend
+  </footer>
+
+  <!-- ========================= -->
+  <!--     ANALYTICS MODAL      -->
+  <!-- ========================= -->
+  <div id="analyticsModal" class="modal-overlay hidden">
+    <div class="modal-box">
+
+      <!-- Correct close button -->
+      <button id="closeAnalytics" class="close-btn">×</button>
+
+      <h2 style="margin-bottom:12px;">Memory Usage Graph</h2>
+
+      <canvas id="memoryChart" width="350" height="200"></canvas>
+
+    </div>
+  </div>
+
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Must be last (your script.js contains the JS logic) -->
+  <script src="script.js"></script>
+
+
+  <script>
+    // Smooth fade transition on navigation
+    const startBtn = document.querySelector(".start-btn");
+    startBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        document.body.style.transition = "opacity 0.8s ease";
+        document.body.style.opacity = "0";
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 800); // match fade duration
+    });
+</script>
+</body>
+
+</html>

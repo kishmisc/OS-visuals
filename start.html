@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Visualizer – Start</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #5f4bff, #b14cff, #ff5bbd);
+        background-size: 300% 300%;
+        animation: gradientShift 12s ease infinite;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: white;
+        overflow: hidden;
+    }
+
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .particles {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0; left: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+    }
+
+    .particle {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: rgba(255,255,255,0.8);
+        border-radius: 50%;
+        animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+        from { transform: translateY(100vh) scale(0.6); opacity: 0.8; }
+        to { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    .start-box {
+        position: relative;
+        z-index: 1;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 50px 40px;
+        border-radius: 20px;
+        backdrop-filter: blur(14px);
+        text-align: center;
+        width: 450px;
+        box-shadow: 0 12px 45px rgba(0,0,0,0.3);
+        animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        background: linear-gradient(90deg, #fff, #ffd6f6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: 1px;
+        animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+        from { text-shadow: 0 0 8px rgba(255,255,255,0.4); }
+        to { text-shadow: 0 0 20px rgba(255,255,255,0.9); }
+    }
+
+    p {
+        opacity: 0.9;
+        margin-bottom: 30px;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .start-btn {
+        padding: 14px 32px;
+        background: white;
+        color: #5f4bff;
+        font-weight: 700;
+        font-size: 18px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s ease;
+        box-shadow: 0 6px 25px rgba(255,255,255,0.35);
+        animation: pulse 2.5s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(255,255,255,0.6); }
+        100% { transform: scale(1); box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+    }
+
+    .start-btn:hover {
+        transform: scale(1.1);
+        background: #f3f0ff;
+        box-shadow: 0 10px 30px rgba(255,255,255,0.55);
+    }
+
+    .start-btn:active {
+        transform: scale(0.95);
+        box-shadow: 0 4px 15px rgba(255,255,255,0.4);
+    }
+
+    .footer {
+        margin-top: 25px;
+        font-size: 13px;
+        opacity: 0.7;
+    }
+</style>
+</head>
+<body>
+
+<!-- Particle container -->
+<div class="particles" id="particles"></div>
+
+<div class="start-box">
+    <div class="logo">⚡ Memory Visualizer ⚡</div>
+    <p>Experience interactive simulations of Contiguous Allocation, Paging, and Segmentation with dynamic visuals.</p>
+    <button class="start-btn" onclick="location.href='index.html'">Start Visualizer</button>
+    <div class="footer">Designed for learners & developers</div>
+</div>
+
+<script>
+    // Generate floating particles
+    const particlesContainer = document.getElementById("particles");
+    const numParticles = 40;
+    const particles = [];
+
+    for (let i = 0; i < numParticles; i++) {
+        const particle = document.createElement("div");
+        particle.className = "particle";
+        particle.style.left = Math.random() * 100 + "vw";
+        particle.style.animationDuration = 5 + Math.random() * 10 + "s";
+        particle.style.animationDelay = Math.random() * 5 + "s";
+        particlesContainer.appendChild(particle);
+        particles.push(particle);
+    }
+
+    // Parallax effect: move particles slightly with mouse
+    document.addEventListener("mousemove", (e) => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 20;
+        const y = (e.clientY / window.innerHeight - 0.5) * 20;
+        particles.forEach((p, i) => {
+            p.style.transform = `translate(${x * (i % 5)}px, ${y * (i % 5)}px)`;
+        });
+    });
+</script>
+
+</body>
+</html>
